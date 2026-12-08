@@ -18,18 +18,23 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Download site package
+      - name: Fetch site from sable repo
         run: |
-          curl -fsSL -o site.zip "https://aka.doubaocdn.com/s/1Sit7JgqoX"
-          unzip -q -o site.zip -d _pkg
+          set -e
+          curl -fsSL -o site.tar.gz "https://codeload.github.com/HLY-0601/sable/tar.gz/refs/heads/main"
+          mkdir -p _src
+          tar -xzf site.tar.gz -C _src --strip-components=1
+          rm -f site.tar.gz
+          rm -rf _src/.github
+          echo "files: $(find _src -type f | wc -l)"
 
-      - name: Import site
+      - name: Copy into root
         run: |
-          ROOT=$(dirname $(find _pkg -name index.html | head -n 1))
-          echo "site root: $ROOT"
-          rm -rf _pkg
-          rsync -a --exclude '.git' --exclude '.github' "$ROOT"/ ./
-          ls -la | head -40
+          set -e
+          cp -a _src/. ./
+          rm -rf _src
+          touch .nojekyll
+          ls -la
 
       - name: Commit and push
         run: |
